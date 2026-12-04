@@ -2,8 +2,8 @@ terraform {
   required_version = ">= 1.9"
 
   backend "s3" {
-    bucket = "terraform-state"
-    key    = "stacks/auth0-app-dashboard/terraform.tfstate"
+    bucket = "terraform-state-auth0-app-dashboard"
+    key    = "terraform.tfstate"
     region = "auto"
 
     endpoints = {
@@ -15,6 +15,7 @@ terraform {
     skip_metadata_api_check     = true
     skip_region_validation      = true
     skip_s3_checksum            = true
+    use_lockfile                = true
   }
 
   required_providers {
