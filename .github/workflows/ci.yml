@@ -20,8 +20,19 @@ env:
   NODE_VERSION: 24
 
 jobs:
+  # Release PRs only change the version and changelog: check those instead of
+  # running full CI. A release PR is one the release app opened from its own
+  # branch in this repo; a branch name alone must not skip CI.
+  release-check:
+    if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'unstable-studios-release[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: unstable-studios/.github/.github/workflows/release-pr-check.yml@main
+
   lint-and-typecheck:
     name: Lint & Type Check
+    if: github.event_name != 'pull_request' || !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'unstable-studios-release[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -52,6 +63,24 @@ jobs:
           VITE_AUTH0_DOMAIN: ci-check.auth0.com
           VITE_AUTH0_APP_CLIENT_ID: ci-check-client-id
           VITE_AUTH0_APP_AUDIENCE: https://ci-check-api
+
+  # The check the "CI gate" ruleset requires. It runs on every PR: it passes
+  # when lint, typecheck and build passed, or on a release PR when the release
+  # check passed. A skipped or cancelled job counts as a failure unless the
+  # other passed. The tag-only deploy is not part of it.
+  ci-gate:
+    if: always()
+    needs: [release-check, lint-and-typecheck]
+    permissions: {}
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          if [ "$RELEASE_CHECK" = "success" ] || [ "$LINT" = "success" ]; then exit 0; fi
+          echo "::error::CI gate failed: lint-and-typecheck=$LINT release-check=$RELEASE_CHECK"
+          exit 1
+        env:
+          RELEASE_CHECK: ${{ needs.release-check.result }}
+          LINT: ${{ needs.lint-and-typecheck.result }}
 
   deploy:
     name: Deploy to Cloudflare
