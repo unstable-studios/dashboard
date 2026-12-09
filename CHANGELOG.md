@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.16.1](https://github.com/unstable-studios/dashboard/compare/v1.16.0...v1.16.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **ci:** drop the ci concurrency group ([#18](https://github.com/unstable-studios/dashboard/issues/18)) ([69d5b6b](https://github.com/unstable-studios/dashboard/commit/69d5b6bdc43231b88e47b57e513b7d256bcd6878))
+
 ## [1.16.0](https://github.com/unstable-studios/dashboard/compare/v1.15.0...v1.16.0) (2026-02-01)
 
 
