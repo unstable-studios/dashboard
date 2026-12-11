@@ -5,8 +5,9 @@ on:
     branches: [main]
     tags:
       - 'v*'
+  # No base-branch filter on pull_request: stacked PRs target other branches and still
+  # need the required check.
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
